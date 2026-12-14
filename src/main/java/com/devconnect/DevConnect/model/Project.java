@@ -36,6 +36,15 @@ public class Project {
     @OneToMany(mappedBy = "project", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private List<ProjectMember> members = new ArrayList<>();
 
+    // Skills required by the project (used for skill based project search)
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "project_tech_stack",
+            joinColumns = @JoinColumn(name = "project_id"),
+            inverseJoinColumns = @JoinColumn(name = "skill_id")
+    )
+    private List<Skill> techStack = new ArrayList<>();
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -55,6 +64,34 @@ public class Project {
 
     public Project() {} // No Arg Constructor required by Spring JPA
 
+    public Long getProjectId() {
+        return projectId;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public ProjectStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(ProjectStatus status) {
+        this.status = status;
+    }
+
     public Developer getOwner() {
         return owner;
     }
@@ -69,5 +106,28 @@ public class Project {
 
     public void setMembers(List<ProjectMember> members) {
         this.members = members;
+    }
+
+    public List<Skill> getTechStack() {
+        return techStack;
+    }
+
+    // Replaces the tech stack instead of appending to it
+    public void setTechStack(List<Skill> techStack) {
+        if (this.techStack == null) {
+            this.techStack = new ArrayList<>();
+        }
+        this.techStack.clear();
+        if (techStack != null) {
+            this.techStack.addAll(techStack);
+        }
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
     }
 }
